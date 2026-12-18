@@ -198,6 +198,17 @@ Meta exige que los mensajes iniciados por la empresa usen una **plantilla aproba
 persona activa el aviso desde «Recibir avisos por WhatsApp» (celular + consentimiento); solo a ellas se escribe.
 Los avisos son los mismos que las notificaciones push: paquetes, comunicados, asambleas y votaciones.
 
+## Privacidad y datos personales (Ley 1581)
+
+- **Política pública** en `/privacidad` (texto en `src/lib/privacy.ts`). Completa los datos del responsable con
+  las variables `NEXT_PUBLIC_ORG_NAME`, `NEXT_PUBLIC_ORG_NIT`, `NEXT_PUBLIC_ORG_EMAIL` y `NEXT_PUBLIC_ORG_ADDRESS`
+  (y redespliega). Es una plantilla razonable: que la revise un abogado o la administración antes de publicarla.
+- **Consentimiento**: el registro por invitación exige aceptarla. Las cuentas que no han aceptado la versión vigente
+  (`PRIVACY_VERSION`) pasan por `/consentimiento` antes de usar la app. La prueba queda en `privacy_consents`.
+  Si cambias la política de fondo, sube `PRIVACY_VERSION`: todos tendrán que aceptarla de nuevo.
+- **Derechos del titular** en «Mis datos» (`/mis-datos`): descargar una copia en JSON (`/api/mis-datos`) y
+  solicitar la eliminación de la cuenta, que llega a la administración como solicitud de ayuda.
+
 ## Operación
 
 - **CI** (`.github/workflows/ci.yml`): lint, tipos, pruebas y build en cada push y pull request.

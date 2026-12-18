@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { needsConsent } from "@/lib/privacy";
 import { unitFullLabel } from "@/lib/units";
 
 export type Role = "admin" | "porteria" | "residente";
@@ -16,6 +17,8 @@ export type Profile = {
   tower: string | null;
   /** Personal, o residente con unidad. Quien no es miembro aún no puede ver datos del conjunto. */
   isMember: boolean;
+  /** Aceptó la versión vigente de la política de tratamiento de datos. */
+  privacyOk: boolean;
 };
 
 export const unitLabel = unitFullLabel;
@@ -39,7 +42,7 @@ export const getAccountProfile = cache(async (): Promise<Profile> => {
 
   const { data: row } = await supabase
     .from("profiles")
-    .select("full_name, role, unit_id, units(tower, number)")
+    .select("full_name, role, unit_id, privacy_version, units(tower, number)")
     .eq("id", claims.sub)
     .maybeSingle();
 
@@ -58,16 +61,18 @@ export const getAccountProfile = cache(async (): Promise<Profile> => {
     unitLabel: unit ? unitLabel(unit) : null,
     tower: unit?.tower || null,
     isMember: role !== "residente" || !!row?.unit_id,
+    privacyOk: !needsConsent(row?.privacy_version),
   };
 });
 
 /**
  * Perfil del miembro actual. Quien tiene sesión pero aún no tiene acceso (no canjeó una
- * invitación) va a /acceso. La seguridad real está en la RLS de la base de datos.
+ * invitación) va a /acceso, y quien no ha aceptado la política de datos vigente va a /consentimiento. La seguridad real está en la RLS de la base de datos.
  */
 export async function getProfile(): Promise<Profile> {
   const profile = await getAccountProfile();
   if (!profile.isMember) redirect("/acceso");
+  if (!profile.privacyOk) redirect("/consentimiento");
   return profile;
 }
 

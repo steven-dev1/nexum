@@ -834,6 +834,27 @@ export interface Database {
         };
         Relationships: [];
       };
+      privacy_consents: {
+        Row: {
+          accepted_at: string;
+          id: string;
+          user_id: string;
+          version: string;
+        };
+        Insert: {
+          accepted_at?: string;
+          id?: string;
+          user_id: string;
+          version: string;
+        };
+        Update: {
+          accepted_at?: string;
+          id?: string;
+          user_id?: string;
+          version?: string;
+        };
+        Relationships: [];
+      };
       profiles: {
         Row: {
           created_at: string;
@@ -841,6 +862,8 @@ export interface Database {
           full_name: string;
           id: string;
           phone: string | null;
+          privacy_accepted_at: string | null;
+          privacy_version: string | null;
           role: string;
           unit_id: string | null;
           whatsapp_opt_in: boolean;
@@ -851,6 +874,8 @@ export interface Database {
           full_name?: string;
           id: string;
           phone?: string | null;
+          privacy_accepted_at?: string | null;
+          privacy_version?: string | null;
           role?: string;
           unit_id?: string | null;
           whatsapp_opt_in?: boolean;
@@ -861,6 +886,8 @@ export interface Database {
           full_name?: string;
           id?: string;
           phone?: string | null;
+          privacy_accepted_at?: string | null;
+          privacy_version?: string | null;
           role?: string | null;
           unit_id?: string | null;
           whatsapp_opt_in?: boolean;
@@ -959,6 +986,7 @@ export interface Database {
     };
     Views: Record<string, never>;
     Functions: {
+      accept_privacy: { Args: { p_version: string }; Returns: string };
       export_announcement_reads: {
         Args: { p_from: string; p_to: string };
         Returns: {

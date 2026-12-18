@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { Field, inputCls } from "@/components/ui";
 import { signIn } from "@/lib/actions/auth";
@@ -19,6 +20,11 @@ export function LoginForm() {
 
       <p className="mt-4 rounded-lg bg-surface-2 px-3 py-2.5 text-center text-sm text-muted">
         ¿Eres nuevo? Pídele a la administración tu <b className="text-ink">enlace de invitación</b>.
+      </p>
+      <p className="mt-3 text-center text-xs text-muted">
+        <Link href="/privacidad" className="underline underline-offset-2 hover:text-ink">
+          Política de tratamiento de datos
+        </Link>
       </p>
     </div>
   );

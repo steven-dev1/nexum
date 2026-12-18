@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { Field, inputCls } from "@/components/ui";
 import { redeemInvitation, signUpWithInvite } from "@/lib/actions/invitations";
@@ -25,6 +26,16 @@ export function SignupForm({ token }: { token: string }) {
           className={inputCls}
         />
       </Field>
+      <label className="flex cursor-pointer items-start gap-2.5 text-sm text-ink">
+        <input type="checkbox" name="accept" required className="mt-0.5 size-4 accent-[var(--primary)]" />
+        <span>
+          Acepto la{" "}
+          <Link href="/privacidad" target="_blank" className="font-semibold text-primary-ink underline underline-offset-2">
+            política de tratamiento de datos
+          </Link>
+          .
+        </span>
+      </label>
     </ActionForm>
   );
 }

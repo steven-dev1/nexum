@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { AdminNavLink, AppNav, RoleNavLink } from "@/components/app-nav";
 import { BackgroundRefresh } from "@/components/background-refresh";
@@ -59,6 +60,9 @@ async function RoleSheetItems() {
           <SheetLink href="/vehiculos" icon="car" label="Vehículos" hint="Placas autorizadas de tu unidad" />
         </li>
       )}
+      <li>
+        <SheetLink href="/mis-datos" icon="shield" label="Mis datos" hint="Privacidad y descarga de tu información" />
+      </li>
     </>
   );
 }
@@ -120,6 +124,9 @@ async function UserCard() {
     <div className="mb-3 rounded-lg bg-surface-2 p-3">
       <p className="truncate text-sm font-semibold text-ink">{profile.fullName}</p>
       <p className="mb-2 truncate text-xs text-muted">{profile.unitLabel ?? profile.email}</p>
+      <Link href="/mis-datos" className="mb-2 block text-xs font-medium text-primary-ink underline-offset-2 hover:underline">
+        Mis datos y privacidad
+      </Link>
       <div className="flex items-center justify-between gap-2">
         <Badge tone={profile.role === "residente" ? "primary" : "accent"}>{roleLabel[profile.role]}</Badge>
         <form action={signOut}>

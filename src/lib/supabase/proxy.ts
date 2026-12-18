@@ -8,6 +8,8 @@ const PUBLIC_PATHS = [
   "/login",
   // Enlaces de invitación: quien llega aún no tiene cuenta.
   "/invitacion",
+  // Política de tratamiento de datos: se puede leer antes de crear la cuenta.
+  "/privacidad",
   "/manifest.webmanifest",
   "/pwa-icon",
   "/apple-icon",

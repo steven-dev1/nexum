@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { PRIVACY_VERSION } from "@/lib/privacy";
 import { createClient } from "@/lib/supabase/server";
 import { inviteReason, tokenFromInput } from "@/lib/invitation-options";
 import type { ActionState } from "@/lib/action-state";
@@ -27,6 +28,7 @@ export async function signUpWithInvite(_prev: ActionState, formData: FormData): 
   if (!token) return { error: inviteReason("no_existe") };
   if (!fullName || !email) return { error: "Completa tu nombre y correo." };
   if (password.length < 8) return { error: "La contraseña debe tener al menos 8 caracteres." };
+  if (formData.get("accept") !== "on") return { error: "Acepta la política de tratamiento de datos para crear tu cuenta." };
 
   const supabase = await createClient();
   const { data: info } = await supabase.rpc("invitation_info", { p_token: token });
@@ -58,6 +60,9 @@ export async function signUpWithInvite(_prev: ActionState, formData: FormData): 
       return { error: signInError.message };
     }
   }
+
+  // Prueba de la autorización (Ley 1581). Si falla, la pantalla /consentimiento la pedirá al entrar.
+  await supabase.rpc("accept_privacy", { p_version: PRIVACY_VERSION });
 
   const result = await redeem(token);
   if (result !== "ok") {
