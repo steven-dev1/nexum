@@ -54,6 +54,7 @@ export function UnitsBoard({ units }: { units: UnitView[] }) {
   const [query, setQuery] = useState("");
   const [tower, setTower] = useState<string>("__all");
   const [occupancy, setOccupancy] = useState<Occupancy>("all");
+  const [folded, setFolded] = useState<Set<string>>(new Set());
 
   const towers = useMemo(
     () => [...new Set(units.map((u) => u.tower))].sort((a, b) => (a === "" ? 1 : b === "" ? -1 : naturalCompare(a, b))),
@@ -109,6 +110,17 @@ export function UnitsBoard({ units }: { units: UnitView[] }) {
       })
       .filter((g) => g.count > 0);
   }, [towers, filtered, units]);
+
+  // Al buscar se despliega todo, para no esconder coincidencias.
+  const searching = query.trim() !== "";
+  const isOpen = (t: string) => searching || !folded.has(t);
+  const toggle = (t: string) =>
+    setFolded((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(t)) next.add(t);
+      return next;
+    });
+  const allFolded = groups.length > 0 && groups.every((g) => folded.has(g.tower));
 
   const chip = (active: boolean) =>
     `cursor-pointer rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${
@@ -199,6 +211,17 @@ export function UnitsBoard({ units }: { units: UnitView[] }) {
       </Card>
 
       {/* Torres por pisos */}
+      {groups.length > 1 && !searching && (
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={() => setFolded(allFolded ? new Set() : new Set(groups.map((g) => g.tower)))}
+            className="cursor-pointer rounded-lg px-3 py-1.5 text-sm font-semibold text-primary-ink hover:bg-surface-2"
+          >
+            {allFolded ? "Desplegar todo" : "Plegar todo"}
+          </button>
+        </div>
+      )}
       {groups.length === 0 ? (
         <Card>
           <Empty>Ninguna unidad coincide con los filtros.</Empty>
@@ -206,8 +229,14 @@ export function UnitsBoard({ units }: { units: UnitView[] }) {
       ) : (
         groups.map((g) => (
           <Card key={g.tower || "none"}>
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
+            <div className={`flex flex-wrap items-center justify-between gap-3 ${isOpen(g.tower) ? "mb-4" : ""}`}>
+              <button
+                type="button"
+                onClick={() => toggle(g.tower)}
+                aria-expanded={isOpen(g.tower)}
+                disabled={searching}
+                className="flex cursor-pointer items-center gap-3 rounded-xl text-left disabled:cursor-default"
+              >
                 <span className="inline-flex size-10 items-center justify-center rounded-xl bg-primary text-on-primary">
                   {icon(
                     <>
@@ -223,7 +252,9 @@ export function UnitsBoard({ units }: { units: UnitView[] }) {
                     {g.total} unidades · {g.occupied} ocupadas · {g.total - g.occupied} sin residentes
                   </p>
                 </div>
-              </div>
+                {!searching &&
+                  icon(<path d="m6 9 6 6 6-6" />, `size-5 text-muted transition-transform ${isOpen(g.tower) ? "" : "-rotate-90"}`)}
+              </button>
               <div className="flex w-full items-center gap-2 sm:w-48">
                 <div className="h-2 flex-1 overflow-hidden rounded-full bg-line" aria-hidden>
                   <div
@@ -237,7 +268,7 @@ export function UnitsBoard({ units }: { units: UnitView[] }) {
               </div>
             </div>
 
-            {g.flat ? (
+            {!isOpen(g.tower) ? null : g.flat ? (
               <ul className="flex flex-wrap gap-2 rounded-xl bg-bg/60 p-2">
                 {g.floors
                   .flatMap(([, list]) => list)
