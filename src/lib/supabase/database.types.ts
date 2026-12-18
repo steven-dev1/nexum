@@ -709,6 +709,45 @@ export interface Database {
         };
         Relationships: [];
       };
+      audit_log: {
+        Row: {
+          action: string;
+          actor_id: string | null;
+          actor_name: string | null;
+          actor_role: string | null;
+          at: string;
+          changes: Json;
+          id: number;
+          label: string | null;
+          row_id: string | null;
+          table_name: string;
+        };
+        Insert: {
+          action: string;
+          actor_id?: string | null;
+          actor_name?: string | null;
+          actor_role?: string | null;
+          at?: string;
+          changes?: Json;
+          id?: number;
+          label?: string | null;
+          row_id?: string | null;
+          table_name: string;
+        };
+        Update: {
+          action?: string;
+          actor_id?: string | null;
+          actor_name?: string | null;
+          actor_role?: string | null;
+          at?: string;
+          changes?: Json;
+          id?: number;
+          label?: string | null;
+          row_id?: string | null;
+          table_name?: string;
+        };
+        Relationships: [];
+      };
       error_log: {
         Row: {
           count: number;

@@ -209,6 +209,16 @@ Los avisos son los mismos que las notificaciones push: paquetes, comunicados, as
 - **Derechos del titular** en «Mis datos» (`/mis-datos`): descargar una copia en JSON (`/api/mis-datos`) y
   solicitar la eliminación de la cuenta, que llega a la administración como solicitud de ayuda.
 
+## Bitácora de auditoría
+
+**Admin → Bitácora** muestra quién cambió qué y cuándo en usuarios (rol y unidad), unidades, invitaciones, zonas
+comunes, comunicados, asambleas, votaciones, directorio, vehículos y estado de las solicitudes de ayuda.
+La registran triggers de la base de datos (`private.audit_row`), así que queda constancia sin importar por dónde
+se hizo el cambio; solo guarda columnas puntuales (nunca contenidos largos, contactos ni llaves). Nadie puede
+editar ni borrar la bitácora (no hay permisos de escritura); solo la administración la lee. Se filtra por sección,
+persona o elemento y fechas, se exporta desde **Reportes** (dataset «Bitácora de auditoría») y se conserva 2 años.
+Para auditar otra tabla, agrega un trigger con `private.audit_row('columnas','columnas_de_la_etiqueta')`.
+
 ## Operación
 
 - **CI** (`.github/workflows/ci.yml`): lint, tipos, pruebas y build en cada push y pull request.

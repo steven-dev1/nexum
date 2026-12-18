@@ -11,6 +11,7 @@ const tabs = [
   { href: "/admin/zonas", label: "Zonas comunes" },
   { href: "/admin/reportes", label: "Reportes" },
   { href: "/admin/soporte", label: "Soporte" },
+  { href: "/admin/bitacora", label: "Bitácora" },
   { href: "/admin/errores", label: "Errores" },
 ] as { href: string; label: string; exact?: boolean }[];
 

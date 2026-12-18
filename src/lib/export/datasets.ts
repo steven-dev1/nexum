@@ -1,3 +1,4 @@
+import { describeChanges, tableLabel, type AuditRow } from "@/lib/audit";
 import { fmtDateTime } from "@/lib/format";
 import type { createClient } from "@/lib/supabase/server";
 import { unitFullLabel } from "@/lib/units";
@@ -371,5 +372,39 @@ export const SUPPORT_DATASET: Dataset = {
   },
 };
 DATASETS.push(SUPPORT_DATASET);
+
+export const AUDIT_DATASET: Dataset = {
+  key: "bitacora",
+  label: "Bitácora de auditoría",
+  description: "Quién cambió qué y cuándo en el rango: usuarios, unidades, invitaciones, zonas, comunicados, asambleas y más.",
+  access: "admin",
+  ranged: true,
+  columns: [
+    { header: "Fecha", width: 20 },
+    { header: "Persona", width: 28 },
+    { header: "Rol", width: 16 },
+    { header: "Acción", width: 12 },
+    { header: "Sección", width: 22 },
+    { header: "Elemento", width: 36 },
+    { header: "Cambios", width: 60 },
+  ],
+  async load(supabase, range) {
+    const rows = await paged<AuditRow>((a, b) =>
+      supabase
+        .from("audit_log")
+        .select("id, at, actor_name, actor_role, action, table_name, label, changes")
+        .gte("at", range.fromIso)
+        .lt("at", range.toIso)
+        .order("id")
+        .range(a, b),
+    );
+    const ACTION: Record<string, string> = { insert: "Creó", update: "Modificó", delete: "Eliminó" };
+    return rows.map((r) => [
+      when(r.at), r.actor_name ?? "Sistema", ROLE[r.actor_role ?? ""] ?? "", ACTION[r.action] ?? r.action,
+      tableLabel(r.table_name), r.label ?? "", describeChanges(r),
+    ]);
+  },
+};
+DATASETS.push(AUDIT_DATASET);
 
 export const findDataset = (key: string) => DATASETS.find((d) => d.key === key);

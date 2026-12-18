@@ -92,6 +92,9 @@ export async function GET(request: Request) {
   // Los registros de errores técnicos se conservan 60 días.
   const errorCutoff = new Date(new Date().getTime() - 60 * 24 * 3600_000).toISOString();
   await admin.from("error_log").delete().lt("last_seen_at", errorCutoff);
+  // La bitácora de auditoría se conserva 2 años.
+  const auditCutoff = new Date(new Date().getTime() - 730 * 24 * 3600_000).toISOString();
+  await admin.from("audit_log").delete().lt("at", auditCutoff);
   return Response.json({ reminders: claimed?.length ?? 0, sent, polls, announcements });
 }
 
