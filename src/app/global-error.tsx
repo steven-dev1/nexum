@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect } from "react";
+import { sendClientError } from "@/components/error-reporter";
 
 /** Último recurso: falló incluso el diseño raíz. Usa estilos propios porque la app puede no haber cargado. */
 export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
     console.error("[app] error global", error.digest ?? "", error);
+    sendClientError(error);
   }, [error]);
 
   return (

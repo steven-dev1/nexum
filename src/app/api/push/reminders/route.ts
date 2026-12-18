@@ -89,6 +89,9 @@ export async function GET(request: Request) {
   // Privacidad (Ley 1581): el documento de los visitantes se conserva solo 90 días.
   const cutoff = new Date(new Date().getTime() - 90 * 24 * 3600_000).toISOString();
   await admin.from("visit_private").delete().lt("created_at", cutoff);
+  // Los registros de errores técnicos se conservan 60 días.
+  const errorCutoff = new Date(new Date().getTime() - 60 * 24 * 3600_000).toISOString();
+  await admin.from("error_log").delete().lt("last_seen_at", errorCutoff);
   return Response.json({ reminders: claimed?.length ?? 0, sent, polls, announcements });
 }
 

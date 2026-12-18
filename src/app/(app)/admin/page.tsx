@@ -88,6 +88,13 @@ async function ResumenContent({ searchParams }: { searchParams: PageProps<"/admi
     .from("support_tickets")
     .select("id", { count: "exact", head: true })
     .neq("status", "resuelta");
+  // Errores de la aplicación sin resolver que ocurrieron en las últimas 24 h.
+  const since = new Date(new Date().getTime() - 24 * 3600_000).toISOString();
+  const { count: openErrors } = await supabase
+    .from("error_log")
+    .select("id", { count: "exact", head: true })
+    .is("resolved_at", null)
+    .gte("last_seen_at", since);
 
   if (!s) {
     return (
@@ -102,6 +109,7 @@ async function ResumenContent({ searchParams }: { searchParams: PageProps<"/admi
     { label: "Comunicados programados", value: s.announcements.scheduled, href: "/comunicados" },
     { label: "Comunicados en borrador", value: s.announcements.drafts, href: "/comunicados" },
     { label: "Solicitudes de ayuda pendientes", value: openTickets ?? 0, href: "/admin/soporte" },
+    { label: "Errores de la aplicación sin resolver (24 h)", value: openErrors ?? 0, href: "/admin/errores" },
     { label: "Accesos de vehículos rechazados en el período", value: s.access.denied, href: "/accesos" },
   ].filter((r) => r.value > 0);
 

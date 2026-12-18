@@ -709,6 +709,57 @@ export interface Database {
         };
         Relationships: [];
       };
+      error_log: {
+        Row: {
+          count: number;
+          digest: string | null;
+          fingerprint: string;
+          first_seen_at: string;
+          id: string;
+          last_seen_at: string;
+          message: string;
+          path: string | null;
+          resolved_at: string | null;
+          role: string | null;
+          source: string;
+          stack: string | null;
+          ua: string | null;
+          user_id: string | null;
+        };
+        Insert: {
+          count?: number;
+          digest?: string | null;
+          fingerprint: string;
+          first_seen_at?: string;
+          id?: string;
+          last_seen_at?: string;
+          message: string;
+          path?: string | null;
+          resolved_at?: string | null;
+          role?: string | null;
+          source: string;
+          stack?: string | null;
+          ua?: string | null;
+          user_id?: string | null;
+        };
+        Update: {
+          count?: number;
+          digest?: string | null;
+          fingerprint?: string;
+          first_seen_at?: string;
+          id?: string;
+          last_seen_at?: string;
+          message?: string;
+          path?: string | null;
+          resolved_at?: string | null;
+          role?: string | null;
+          source?: string;
+          stack?: string | null;
+          ua?: string | null;
+          user_id?: string | null;
+        };
+        Relationships: [];
+      };
       invitation_redemptions: {
         Row: {
           id: string;
@@ -987,6 +1038,19 @@ export interface Database {
     Views: Record<string, never>;
     Functions: {
       accept_privacy: { Args: { p_version: string }; Returns: string };
+      log_error: {
+        Args: {
+          p_digest?: string;
+          p_fingerprint: string;
+          p_message: string;
+          p_path?: string;
+          p_role?: string;
+          p_source: string;
+          p_stack?: string;
+          p_ua?: string;
+        };
+        Returns: string;
+      };
       export_announcement_reads: {
         Args: { p_from: string; p_to: string };
         Returns: {

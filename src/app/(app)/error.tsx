@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
+import { sendClientError } from "@/components/error-reporter";
 import { btnGhost, btnPrimary } from "@/components/ui";
 
 /** Se muestra si falla una sección: el resto de la app (menú, sesión) sigue funcionando. */
@@ -9,6 +10,7 @@ export default function SectionError({ error, reset }: { error: Error & { digest
   useEffect(() => {
     // `digest` identifica el error en los registros del servidor (Vercel → Logs).
     console.error("[app] error de sección", error.digest ?? "", error);
+    sendClientError(error);
   }, [error]);
 
   return (

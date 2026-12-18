@@ -218,8 +218,11 @@ Los avisos son los mismos que las notificaciones push: paquetes, comunicados, as
   `supabase/tests/rls.test.sql`.
 - **Estado del servicio**: `GET /api/health` responde 200 si la app y Supabase están arriba (503 si no).
   Úsalo con UptimeRobot o Better Stack.
-- **Errores**: cada sección tiene su pantalla de error con «Reintentar» y un código (`digest`) para buscarlo
-  en Vercel → Logs. Para alertas y trazas más completas se puede sumar Sentry.
+- **Errores**: cada sección tiene su pantalla de error con «Reintentar». Además, los fallos del servidor
+  (`src/instrumentation.ts`) y del navegador (pantallas de error y vigilante global) se guardan agrupados en
+  `error_log`: **Admin → Errores** muestra cada error con su contador, ruta y detalle, y se puede marcar como
+  resuelto (si reaparece, se reabre). Se limpia el texto (sin correos ni tokens), no se guarda el contenido de
+  formularios y se borra a los 60 días. El Resumen avisa de los errores sin resolver de las últimas 24 h.
 
 ## Pendiente
 
