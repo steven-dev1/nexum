@@ -119,6 +119,7 @@ export async function deletePoll(_prev: ActionState, formData: FormData): Promis
 const VOTE_ERRORS: Record<string, string> = {
   sin_sesion: "Inicia sesión para votar.",
   sin_unidad: "Solo los residentes con unidad asignada pueden votar.",
+  sin_poder: "Esa unidad no te dio poder en esta asamblea.",
   no_existe: "La votación ya no existe.",
   cerrada: "La votación ya cerró.",
   opcion_invalida: "Elige una de las opciones.",
@@ -131,8 +132,12 @@ export async function castVote(_prev: ActionState, formData: FormData): Promise<
   const optionId = text(formData, "option_id");
   if (!pollId || !optionId) return { error: "Elige una opción." };
 
+  // Con `unit_id` se vota por una unidad que dio poder a la de quien llama.
+  const proxyUnit = text(formData, "unit_id");
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("cast_vote", { p_poll: pollId, p_option: optionId });
+  const { data, error } = proxyUnit
+    ? await supabase.rpc("cast_proxy_vote", { p_poll: pollId, p_option: optionId, p_unit: proxyUnit })
+    : await supabase.rpc("cast_vote", { p_poll: pollId, p_option: optionId });
   if (error) return { error: "No se pudo registrar el voto." };
   if (data !== "ok") return { error: VOTE_ERRORS[data] ?? "No se pudo registrar el voto." };
 

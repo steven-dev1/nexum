@@ -11,6 +11,8 @@ const TABLES = [
   "assemblies",
   "polls",
   "poll_votes",
+  "assembly_attendance",
+  "assembly_proxies",
   "reservations",
   "vehicle_access_log",
   "visits",
@@ -22,7 +24,7 @@ const TABLES = [
 const RELEVANT: Record<string, readonly string[]> = {
   "/paqueteria": ["packages"],
   "/comunicados": ["announcements"],
-  "/asambleas": ["assemblies", "polls", "poll_votes"],
+  "/asambleas": ["assemblies", "polls", "poll_votes", "assembly_attendance", "assembly_proxies"],
   "/reservas": ["reservations"],
   "/accesos": ["vehicle_access_log", "visits"],
   "/visitas": ["visits"],

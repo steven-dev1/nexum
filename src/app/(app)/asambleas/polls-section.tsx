@@ -26,6 +26,8 @@ export type PollView = {
   myVote: string | null;
   /** Solo administración y votación nominal: voto de cada unidad. */
   voters: { unit: string; option: string }[];
+  /** Votos que esta persona emitió por poder: unidad → opción. */
+  proxyVotes: Map<string, string>;
 };
 
 /** Carga las votaciones de varias asambleas con sus opciones, resultados, participación y voto propio. */
@@ -42,7 +44,7 @@ export async function loadPolls(supabase: Supabase, assemblyIds: string[], profi
 
   const ids = polls.map((p) => p.id);
   const [votesRes, ...perPoll] = await Promise.all([
-    supabase.from("poll_votes").select("poll_id, option_id, unit_id, units(tower, number)").in("poll_id", ids),
+    supabase.from("poll_votes").select("poll_id, option_id, unit_id, voted_by, units(tower, number)").in("poll_id", ids),
     ...polls.flatMap((p) => [
       supabase.rpc("poll_results", { p_poll: p.id }),
       supabase.rpc("poll_participation", { p_poll: p.id }),
@@ -52,6 +54,7 @@ export async function loadPolls(supabase: Supabase, assemblyIds: string[], profi
     poll_id: string;
     option_id: string;
     unit_id: string;
+    voted_by: string;
     units: { tower: string; number: string } | null;
   }[];
 
@@ -77,6 +80,13 @@ export async function loadPolls(supabase: Supabase, assemblyIds: string[], profi
       results: rows && rows.length > 0 ? new Map(rows.map((r) => [r.option_id, Number(r.votes)])) : null,
       participation: { voted: Number(part?.voted ?? 0), total: Number(part?.total ?? 0) },
       myVote: mine?.option_id ?? null,
+      proxyVotes: new Map(
+        profile.unitId
+          ? votes
+              .filter((v) => v.poll_id === p.id && v.voted_by === profile.id && v.unit_id !== profile.unitId)
+              .map((v) => [v.unit_id, v.option_id] as const)
+          : [],
+      ),
       voters:
         admin && p.mode === "nominal"
           ? votes
@@ -147,12 +157,15 @@ export function PollsSection({
   assemblyId,
   admin,
   canVote,
+  proxyUnits = [],
 }: {
   polls: PollView[];
   assemblyId: string;
   admin: boolean;
   /** Solo los residentes con unidad votan. */
   canVote: boolean;
+  /** Unidades que dieron poder a la de quien mira en esta asamblea (puede votar por ellas). */
+  proxyUnits?: { id: string; label: string }[];
 }) {
   if (polls.length === 0 && !admin) return null;
 
@@ -188,6 +201,19 @@ export function PollsSection({
               {p.open && canVote && p.myVote && (
                 <p className="mt-2 text-xs text-muted">Tu unidad ya votó. Puedes cambiar el voto hasta que cierre.</p>
               )}
+              {p.open &&
+                canVote &&
+                proxyUnits.map((u) => (
+                  <div key={u.id} className="mt-3 rounded-lg border border-dashed border-line p-3">
+                    <p className="text-sm font-semibold text-ink">Voto por poder · {u.label}</p>
+                    <VoteForm
+                      pollId={p.id}
+                      options={p.options}
+                      currentOptionId={p.proxyVotes.get(u.id) ?? null}
+                      unitId={u.id}
+                    />
+                  </div>
+                ))}
 
               <p className="mt-3 text-xs text-muted">
                 Participación: {p.participation.voted} de {p.participation.total} unidades ({pct}%)

@@ -114,6 +114,7 @@ export interface Database {
       };
       assemblies: {
         Row: {
+          chair_name: string | null;
           created_at: string;
           created_by: string | null;
           description: string | null;
@@ -121,11 +122,15 @@ export interface Database {
           kind: string;
           location: string | null;
           meeting_url: string | null;
+          minutes: string | null;
+          quorum_pct: number;
           scheduled_at: string;
+          secretary_name: string | null;
           status: string;
           title: string;
         };
         Insert: {
+          chair_name?: string | null;
           created_at?: string;
           created_by?: string | null;
           description?: string | null;
@@ -133,11 +138,15 @@ export interface Database {
           kind?: string;
           location?: string | null;
           meeting_url?: string | null;
+          minutes?: string | null;
+          quorum_pct?: number;
           scheduled_at: string;
+          secretary_name?: string | null;
           status?: string;
           title: string;
         };
         Update: {
+          chair_name?: string | null;
           created_at?: string;
           created_by?: string | null;
           description?: string | null;
@@ -145,11 +154,90 @@ export interface Database {
           kind?: string | null;
           location?: string | null;
           meeting_url?: string | null;
+          minutes?: string | null;
+          quorum_pct?: number;
           scheduled_at?: string;
+          secretary_name?: string | null;
           status?: string | null;
           title?: string;
         };
         Relationships: [];
+      };
+      assembly_attendance: {
+        Row: {
+          assembly_id: string;
+          attendee_name: string;
+          checked_in_at: string;
+          checked_in_by: string | null;
+          mode: string;
+          unit_id: string;
+        };
+        Insert: {
+          assembly_id: string;
+          attendee_name: string;
+          checked_in_at?: string;
+          checked_in_by?: string | null;
+          mode?: string;
+          unit_id: string;
+        };
+        Update: {
+          assembly_id?: string;
+          attendee_name?: string;
+          checked_in_at?: string;
+          checked_in_by?: string | null;
+          mode?: string;
+          unit_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "assembly_attendance_unit_id_fkey";
+            columns: ["unit_id"];
+            isOneToOne: false;
+            referencedRelation: "units";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      assembly_proxies: {
+        Row: {
+          assembly_id: string;
+          created_at: string;
+          created_by: string | null;
+          grantor_unit_id: string;
+          holder_name: string | null;
+          holder_unit_id: string | null;
+          id: string;
+          revoked_at: string | null;
+        };
+        Insert: {
+          assembly_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          grantor_unit_id: string;
+          holder_name?: string | null;
+          holder_unit_id?: string | null;
+          id?: string;
+          revoked_at?: string | null;
+        };
+        Update: {
+          assembly_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          grantor_unit_id?: string;
+          holder_name?: string | null;
+          holder_unit_id?: string | null;
+          id?: string;
+          revoked_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "assembly_proxies_grantor_unit_id_fkey";
+            columns: ["grantor_unit_id"];
+            isOneToOne: false;
+            referencedRelation: "units";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       vehicle_access_log: {
         Row: {
@@ -1121,6 +1209,11 @@ export interface Database {
       };
       update_my_contact: { Args: { p_phone: string; p_whatsapp: boolean }; Returns: string };
       cast_vote: { Args: { p_option: string; p_poll: string }; Returns: string };
+      cast_proxy_vote: { Args: { p_option: string; p_poll: string; p_unit: string }; Returns: string };
+      assembly_quorum: {
+        Args: { p_assembly: string };
+        Returns: { by_proxy: number; present: number; required_pct: number; total: number }[];
+      };
       poll_participation: { Args: { p_poll: string }; Returns: { total: number; voted: number }[] };
       poll_results: { Args: { p_poll: string }; Returns: { option_id: string; votes: number }[] };
       invitation_info: {

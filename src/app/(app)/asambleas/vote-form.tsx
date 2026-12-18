@@ -9,10 +9,13 @@ export function VoteForm({
   pollId,
   options,
   currentOptionId,
+  unitId,
 }: {
   pollId: string;
   options: { id: string; label: string }[];
   currentOptionId: string | null;
+  /** Si se vota por poder: la unidad que lo otorgó. Sin esto se vota por la propia unidad. */
+  unitId?: string;
 }) {
   const [state, action, pending] = useActionState(castVote, null);
   const [choice, setChoice] = useState(currentOptionId ?? "");
@@ -26,6 +29,7 @@ export function VoteForm({
   return (
     <form onSubmit={onSubmit} className="mt-3 space-y-2">
       <input type="hidden" name="poll_id" value={pollId} />
+      {unitId && <input type="hidden" name="unit_id" value={unitId} />}
       <div role="radiogroup" className="space-y-2">
         {options.map((o) => (
           <label

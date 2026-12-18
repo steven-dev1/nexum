@@ -18,6 +18,10 @@ export type AssemblyDefaults = {
   status?: string;
   reminders?: ReminderKey[];
   attachments?: AttachmentView[];
+  quorumPct?: number;
+  chairName?: string;
+  secretaryName?: string;
+  minutes?: string;
 };
 
 /** Campos de una asamblea (convocar o editar). Al editar se agrega el estado. */
@@ -93,6 +97,36 @@ export function AssemblyFields({ defaults = {}, editing = false }: { defaults?: 
       <Field label="Orden del día / descripción">
         <textarea name="description" rows={4} defaultValue={defaults.description} className={inputCls} />
       </Field>
+
+      <Field label="Quórum exigido (%)" hint="Hay quórum cuando las unidades presentes o representadas superan este porcentaje. Ordinaria: 50.">
+        <input
+          type="number"
+          name="quorum_pct"
+          min={1}
+          max={100}
+          step={1}
+          required
+          defaultValue={defaults.quorumPct ?? 50}
+          className={`${inputCls} sm:w-32`}
+        />
+      </Field>
+
+      {editing && (
+        <fieldset className="space-y-4 rounded-xl border border-line p-3.5">
+          <legend className="px-1.5 text-sm font-medium text-ink">Acta</legend>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Presidente de la asamblea">
+              <input name="chair_name" maxLength={120} defaultValue={defaults.chairName} className={inputCls} />
+            </Field>
+            <Field label="Secretario(a)">
+              <input name="secretary_name" maxLength={120} defaultValue={defaults.secretaryName} className={inputCls} />
+            </Field>
+          </div>
+          <Field label="Notas y decisiones" hint="Se incluyen en el acta en PDF.">
+            <textarea name="minutes" rows={6} maxLength={20000} defaultValue={defaults.minutes} className={inputCls} />
+          </Field>
+        </fieldset>
+      )}
 
       <AttachmentsField existing={defaults.attachments} />
 

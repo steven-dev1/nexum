@@ -219,6 +219,18 @@ editar ni borrar la bitácora (no hay permisos de escritura); solo la administra
 persona o elemento y fechas, se exporta desde **Reportes** (dataset «Bitácora de auditoría») y se conserva 2 años.
 Para auditar otra tabla, agrega un trigger con `private.audit_row('columnas','columnas_de_la_etiqueta')`.
 
+## Asambleas: asistencia, poderes, quórum y acta
+
+Un voto por unidad. En cada asamblea (**Asambleas**) la administración y la portería registran la **asistencia** por
+unidad y los **poderes** (una unidad delega su voto en otra unidad o en una persona). La barra de **quórum** se
+actualiza en vivo: unidades presentes + representadas por poder sobre el total de unidades del conjunto; hay quórum
+cuando se supera el porcentaje exigido (50 % por defecto, editable por asamblea: «más de la mitad»).
+Quien recibe un poder de otra unidad puede **votar por ella** desde las votaciones abiertas (RPC `cast_proxy_vote`;
+los poderes se revocan si el dueño llega). Los residentes ven el quórum y el estado de su unidad, pero no la lista de
+asistentes. Al editar la asamblea se cargan presidente, secretario(a) y las notas/decisiones, y **Descargar acta**
+(solo administración, `/api/asambleas/<id>/acta`) genera el PDF con datos, quórum, asistencia, poderes,
+votaciones con resultados y firmas.
+
 ## Operación
 
 - **CI** (`.github/workflows/ci.yml`): lint, tipos, pruebas y build en cada push y pull request.
@@ -237,5 +249,5 @@ Para auditar otra tabla, agrega un trigger con `private.audit_row('columnas','co
 ## Pendiente
 
 - Seguridad y acceso: visitantes con QR, domiciliarios, placas.
-- Quórum y coeficientes de copropiedad en las votaciones; poderes.
+- Coeficientes de copropiedad en las votaciones (hoy: un voto por unidad).
 - PQRS, cartera, correo electrónico.

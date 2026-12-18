@@ -31,6 +31,7 @@ function readAssembly(formData: FormData) {
       scheduled_at: bogotaToIso(date, time),
       location: text(formData, "location") || null,
       meeting_url: text(formData, "meeting_url") || null,
+      quorum_pct: Math.min(100, Math.max(1, Math.round(Number(text(formData, "quorum_pct")) || 50))),
     },
     reminderKeys: (formData.getAll("reminders") as string[]).filter(isReminderKey),
   } as const;
@@ -106,7 +107,13 @@ export async function updateAssembly(_prev: ActionState, formData: FormData): Pr
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("assemblies")
-    .update({ ...parsed.row, status })
+    .update({
+      ...parsed.row,
+      status,
+      chair_name: text(formData, "chair_name").slice(0, 120) || null,
+      secretary_name: text(formData, "secretary_name").slice(0, 120) || null,
+      minutes: text(formData, "minutes").slice(0, 20000) || null,
+    })
     .eq("id", id)
     .select("id");
   if (error || !data || data.length === 0) return { error: "No se pudo guardar la asamblea." };
