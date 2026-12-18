@@ -136,6 +136,15 @@ horario, máx. 72 h).
   proyecto en *Supabase → Settings → General* y pon la misma (o la más cercana) en *Vercel → Settings → Functions →
   Function Region*. Es la mejora más grande y no requiere código.
 - **Navegación**: caché del navegador de 3 min, actualización en segundo plano a los 5 s y tiempo real (ver arriba).
+- **JavaScript por pantalla** (medido en el build, JS sin comprimir): el editor de comunicados (Tiptap/ProseMirror, ≈410 KB)
+  y la librería de QR se descargan solo cuando se usan (`next/dynamic` / `import()`), no con la sección. Comunicados pasó de
+  **746 KB a 341 KB**; el resto de secciones ronda 320–345 KB. `exceljs` y `jspdf` solo se ejecutan en rutas de servidor
+  (`/api/export`, acta) y `qr-scanner` ya se cargaba bajo demanda.
+- **Base de datos** (`get_advisors`): sin claves foráneas sin índice. Los índices «sin uso» son esperables con poco tráfico y
+  cubren claves foráneas (borrados en cascada rápidos), por eso se conservan; conviene revisarlos con meses de datos reales.
+  El aviso de «varias políticas permisivas» (políticas «admin escribe» + «lectura») es de bajo costo a este tamaño; unirlas
+  exige recrear políticas y no se justifica todavía. Todos los listados que crecen tienen tope (`limit`) o paginación
+  (usuarios, bitácora con cursor).
 - **Primera visita a cada sección**: sigue mostrando el esqueleto mientras llegan los datos. Guardarlos con
   `'use cache: private'` (por usuario, con `cacheLife` y etiquetas que las acciones invalidan) permitiría adelantarlos, pero
   cambia cómo se leen los datos en cada página; conviene hacerlo por etapas y midiendo en producción.

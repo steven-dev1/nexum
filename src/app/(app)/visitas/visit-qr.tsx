@@ -1,6 +1,5 @@
 "use client";
 
-import QRCode from "qrcode";
 import { useEffect, useState } from "react";
 import { Modal } from "@/components/modal";
 import { btnGhost, btnPrimary, btnSm } from "@/components/ui";
@@ -27,7 +26,9 @@ export function VisitQr({
 
   useEffect(() => {
     let cancelled = false;
-    QRCode.toDataURL(qrPayload(code), { margin: 1, width: 280, errorCorrectionLevel: "M" })
+    // La librería se descarga aparte, sin retrasar el resto de la pantalla.
+    import("qrcode")
+      .then(({ default: QRCode }) => QRCode.toDataURL(qrPayload(code), { margin: 1, width: 280, errorCorrectionLevel: "M" }))
       .then((url) => !cancelled && setSrc(url))
       .catch(() => !cancelled && setSrc(null));
     return () => {

@@ -1,6 +1,6 @@
 import { AttachmentsField } from "@/components/attachments-field";
 import { PublishFields, type PublishMode } from "./publish-fields";
-import { RichEditor } from "@/components/rich-editor";
+import { RichEditor } from "@/components/rich-editor-lazy";
 import { Select } from "@/components/select";
 import { Field, inputCls } from "@/components/ui";
 import type { AttachmentView } from "@/lib/attachments";
