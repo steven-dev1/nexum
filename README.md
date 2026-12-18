@@ -219,6 +219,24 @@ editar ni borrar la bitácora (no hay permisos de escritura); solo la administra
 persona o elemento y fechas, se exporta desde **Reportes** (dataset «Bitácora de auditoría») y se conserva 2 años.
 Para auditar otra tabla, agrega un trigger con `private.audit_row('columnas','columnas_de_la_etiqueta')`.
 
+## Pruebas de extremo a extremo (Playwright)
+
+`e2e/` prueba la app compilada en un navegador real. Primero `npm run build`, luego:
+
+```
+npm run e2e
+```
+
+- **Sin cuentas** (`e2e/publico.spec.ts`, también en escritorio y móvil): login, política de privacidad pública, página sin
+  conexión, rutas protegidas que redirigen al login, `/api/health`, cron que exige el secreto y descargas privadas.
+- **Con sesión** (`e2e/sesion.spec.ts`): se omiten si no defines las variables `E2E_ADMIN_EMAIL`, `E2E_ADMIN_PASSWORD`,
+  `E2E_RESIDENT_EMAIL` y `E2E_RESIDENT_PASSWORD`. Usa **cuentas de prueba** (un administrador y un residente con unidad)
+  creadas por ti en la base de pruebas; nunca cuentas ni claves reales. Cubre: resumen y pestañas de administración,
+  bandeja de PQRS, asambleas, que el residente no entre a `/admin` y que radique una PQRS (queda una solicitud de prueba).
+- Primera vez: `npx playwright install chromium` (≈150 MB). En Windows puedes usar el Edge instalado:
+  `E2E_CHANNEL=msedge npm run e2e`.
+- CI: el job `e2e` corre los casos públicos; los de sesión solo si el repositorio tiene los secretos `E2E_*`.
+
 ## PQRS y mantenimiento
 
 **PQRS** (`/pqrs`): residentes radican peticiones, quejas, reclamos, sugerencias y reportes de mantenimiento, con
