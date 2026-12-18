@@ -79,12 +79,13 @@ export function AppNav({ variant, extra }: { variant: "side" | "bottom"; extra?:
 }
 
 const roleItems = {
+  pqrs: { href: "/pqrs", label: "PQRS", icon: icon(<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4 2.6-2.6z" />) },
   accesos: { href: "/accesos", label: "Accesos", icon: icon(<><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /><path d="m10 17 5-5-5-5M15 12H3" /></>) },
   visitas: { href: "/visitas", label: "Visitas", icon: icon(<><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="m16 11 2 2 4-4" /></>) },
   vehiculos: { href: "/vehiculos", label: "Vehículos", icon: icon(<><path d="M5 17h14M3 13l2-6a2 2 0 0 1 1.9-1.4h10.2A2 2 0 0 1 19 7l2 6v4a1 1 0 0 1-1 1h-1.5a1.5 1.5 0 0 1-3 0h-7a1.5 1.5 0 0 1-3 0H4a1 1 0 0 1-1-1v-4z" /><path d="M3 13h18" /></>) },
 } satisfies Record<string, Item>;
 
-/** Enlaces que dependen del rol: «Accesos» (portería y admin) y «Vehículos» (residentes y admin). */
+/** Enlaces que dependen del rol: «Accesos» (portería y admin), «Vehículos» (residentes y admin) y «PQRS» (todos). */
 export function RoleNavLink({ which, variant }: { which: keyof typeof roleItems; variant: "side" | "bottom" }) {
   const pathname = usePathname();
   const item = roleItems[which];

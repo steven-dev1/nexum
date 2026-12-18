@@ -20,6 +20,9 @@ async function RoleItems() {
   const vehicles = isAdmin(profile) || (profile.role === "residente" && !!profile.unitId);
   return (
     <>
+      <li>
+        <RoleNavLink which="pqrs" variant="side" />
+      </li>
       {isStaff(profile) && (
         <li>
           <RoleNavLink which="accesos" variant="side" />
@@ -45,6 +48,9 @@ async function RoleSheetItems() {
   const vehicles = isAdmin(profile) || (profile.role === "residente" && !!profile.unitId);
   return (
     <>
+      <li>
+        <SheetLink href="/pqrs" icon="wrench" label="PQRS y mantenimiento" hint="Peticiones, quejas y reportes de daños" />
+      </li>
       {isStaff(profile) && (
         <li>
           <SheetLink href="/accesos" icon="gate" label="Accesos" hint="Ingreso de vehículos por voz" />

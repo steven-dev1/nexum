@@ -1,6 +1,7 @@
 import { describeChanges, tableLabel, type AuditRow } from "@/lib/audit";
 import { fmtDateTime } from "@/lib/format";
 import type { createClient } from "@/lib/supabase/server";
+import { PRIORITY_LABEL, STATUS_LABEL, categoryLabel, kindLabel, type RequestPriority, type RequestStatus } from "@/lib/pqrs";
 import { unitFullLabel } from "@/lib/units";
 import type { DayRange } from "./range";
 
@@ -372,6 +373,55 @@ export const SUPPORT_DATASET: Dataset = {
   },
 };
 DATASETS.push(SUPPORT_DATASET);
+
+export const PQRS_DATASET: Dataset = {
+  key: "pqrs",
+  label: "PQRS y mantenimiento",
+  description: "Solicitudes radicadas en el rango: número, tipo, quién, estado, plazo y cuándo se resolvieron.",
+  access: "admin",
+  ranged: true,
+  columns: [
+    { header: "Número", width: 16 },
+    { header: "Fecha", width: 20 },
+    { header: "Persona", width: 28 },
+    { header: "Unidad", width: 18 },
+    { header: "Tipo", width: 16 },
+    { header: "Categoría", width: 20 },
+    { header: "Asunto", width: 40 },
+    { header: "Estado", width: 14 },
+    { header: "Prioridad", width: 11 },
+    { header: "Vence", width: 20 },
+    { header: "Resuelta", width: 20 },
+  ],
+  async load(supabase, range) {
+    type Row = { number: string; user_id: string; unit_id: string | null; kind: string; category: string; subject: string; status: string; priority: string; due_at: string | null; resolved_at: string | null; created_at: string };
+    const rows = await paged<Row>((a, b) =>
+      supabase
+        .from("pqrs_requests")
+        .select("number, user_id, unit_id, kind, category, subject, status, priority, due_at, resolved_at, created_at")
+        .gte("created_at", range.fromIso)
+        .lt("created_at", range.toIso)
+        .order("created_at")
+        .order("id")
+        .range(a, b),
+    );
+    if (rows.length === 0) return [];
+    const userIds = [...new Set(rows.map((r) => r.user_id))];
+    const people = await paged<{ id: string; full_name: string; email: string | null; units: { tower: string; number: string } | null }>((a, b) =>
+      supabase.from("profiles").select("id, full_name, email, units(tower, number)").in("id", userIds.slice(0, 1000)).order("id").range(a, b),
+    );
+    const person = new Map(people.map((p) => [p.id, p]));
+    return rows.map((r) => {
+      const p = person.get(r.user_id);
+      return [
+        r.number, when(r.created_at), p?.full_name || p?.email || "Usuario", unit(p?.units ?? null), kindLabel(r.kind),
+        categoryLabel(r.kind, r.category), r.subject, STATUS_LABEL[r.status as RequestStatus] ?? r.status,
+        PRIORITY_LABEL[r.priority as RequestPriority] ?? r.priority, r.due_at ? when(r.due_at) : "", r.resolved_at ? when(r.resolved_at) : "",
+      ];
+    });
+  },
+};
+DATASETS.push(PQRS_DATASET);
 
 export const AUDIT_DATASET: Dataset = {
   key: "bitacora",

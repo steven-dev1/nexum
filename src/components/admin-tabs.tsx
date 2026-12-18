@@ -10,6 +10,7 @@ const tabs = [
   { href: "/admin/invitaciones", label: "Invitaciones" },
   { href: "/admin/zonas", label: "Zonas comunes" },
   { href: "/admin/reportes", label: "Reportes" },
+  { href: "/admin/pqrs", label: "PQRS" },
   { href: "/admin/soporte", label: "Soporte" },
   { href: "/admin/bitacora", label: "Bitácora" },
   { href: "/admin/errores", label: "Errores" },

@@ -219,6 +219,20 @@ editar ni borrar la bitácora (no hay permisos de escritura); solo la administra
 persona o elemento y fechas, se exporta desde **Reportes** (dataset «Bitácora de auditoría») y se conserva 2 años.
 Para auditar otra tabla, agrega un trigger con `private.audit_row('columnas','columnas_de_la_etiqueta')`.
 
+## PQRS y mantenimiento
+
+**PQRS** (`/pqrs`): residentes radican peticiones, quejas, reclamos, sugerencias y reportes de mantenimiento, con
+lugar y foto opcional. Cada una recibe un radicado consecutivo por año (`PQRS-2026-0001`, `MANT-2026-0001`) y las PQRS
+un plazo de respuesta de **15 días hábiles** (sin sábados ni domingos; los festivos no se descuentan). La portería solo
+reporta mantenimiento. Cada persona ve únicamente lo suyo.
+
+La administración (**Administración → PQRS**) tiene la bandeja con filtros (pendientes, vencidas, resueltas, tipo),
+estados (radicada → en revisión → en curso → resuelta → cerrada), prioridad, asignación y **notas internas** que el
+residente no ve. Responder mueve «radicada» a «en revisión»; si el residente escribe sobre una resuelta, se reabre.
+Avisos por push (y WhatsApp si lo activaron): a administración al radicar o recibir un mensaje, y al residente al
+responder o cambiar el estado. El Resumen muestra PQRS pendientes y vencidas, se exporta como «PQRS y mantenimiento»
+y los cambios quedan en la Bitácora. Las fotos van en el bucket privado `pqrs-files` (URL firmada de 1 h).
+
 ## Asambleas: asistencia, poderes, quórum y acta
 
 Un voto por unidad. En cada asamblea (**Asambleas**) la administración y la portería registran la **asistencia** por

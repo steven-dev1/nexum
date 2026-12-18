@@ -88,6 +88,16 @@ async function ResumenContent({ searchParams }: { searchParams: PageProps<"/admi
     .from("support_tickets")
     .select("id", { count: "exact", head: true })
     .neq("status", "resuelta");
+  // PQRS y mantenimiento: pendientes y vencidas (plazo de 15 días hábiles).
+  const nowIso = new Date().toISOString();
+  const [{ count: openPqrs }, { count: overduePqrs }] = await Promise.all([
+    supabase.from("pqrs_requests").select("id", { count: "exact", head: true }).in("status", ["radicada", "en_revision", "en_curso"]),
+    supabase
+      .from("pqrs_requests")
+      .select("id", { count: "exact", head: true })
+      .in("status", ["radicada", "en_revision", "en_curso"])
+      .lt("due_at", nowIso),
+  ]);
   // Errores de la aplicación sin resolver que ocurrieron en las últimas 24 h.
   const since = new Date(new Date().getTime() - 24 * 3600_000).toISOString();
   const { count: openErrors } = await supabase
@@ -108,6 +118,8 @@ async function ResumenContent({ searchParams }: { searchParams: PageProps<"/admi
     { label: "Residentes sin unidad asignada", value: s.users.withoutUnit, href: "/admin/usuarios?rol=sin-unidad" },
     { label: "Comunicados programados", value: s.announcements.scheduled, href: "/comunicados" },
     { label: "Comunicados en borrador", value: s.announcements.drafts, href: "/comunicados" },
+    { label: "PQRS y mantenimiento pendientes", value: openPqrs ?? 0, href: "/admin/pqrs" },
+    { label: "PQRS vencidas (pasaron los 15 días hábiles)", value: overduePqrs ?? 0, href: "/admin/pqrs?estado=vencidas" },
     { label: "Solicitudes de ayuda pendientes", value: openTickets ?? 0, href: "/admin/soporte" },
     { label: "Errores de la aplicación sin resolver (24 h)", value: openErrors ?? 0, href: "/admin/errores" },
     { label: "Accesos de vehículos rechazados en el período", value: s.access.denied, href: "/accesos" },

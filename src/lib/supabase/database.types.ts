@@ -514,6 +514,104 @@ export interface Database {
         };
         Relationships: [];
       };
+      pqrs_requests: {
+        Row: {
+          assigned_to: string | null;
+          category: string;
+          created_at: string;
+          description: string;
+          due_at: string | null;
+          id: string;
+          kind: string;
+          location: string | null;
+          number: string;
+          photo_path: string | null;
+          priority: string;
+          resolved_at: string | null;
+          status: string;
+          subject: string;
+          unit_id: string | null;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          assigned_to?: string | null;
+          category?: string;
+          created_at?: string;
+          description: string;
+          due_at?: string | null;
+          id?: string;
+          kind: string;
+          location?: string | null;
+          number?: string;
+          photo_path?: string | null;
+          priority?: string;
+          resolved_at?: string | null;
+          status?: string;
+          subject: string;
+          unit_id?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          assigned_to?: string | null;
+          category?: string;
+          created_at?: string;
+          description?: string;
+          due_at?: string | null;
+          id?: string;
+          kind?: string;
+          location?: string | null;
+          number?: string;
+          photo_path?: string | null;
+          priority?: string;
+          resolved_at?: string | null;
+          status?: string;
+          subject?: string;
+          unit_id?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      pqrs_messages: {
+        Row: {
+          author_id: string;
+          body: string;
+          created_at: string;
+          from_staff: boolean;
+          id: string;
+          internal: boolean;
+          request_id: string;
+        };
+        Insert: {
+          author_id?: string;
+          body: string;
+          created_at?: string;
+          from_staff?: boolean;
+          id?: string;
+          internal?: boolean;
+          request_id: string;
+        };
+        Update: {
+          author_id?: string;
+          body?: string;
+          created_at?: string;
+          from_staff?: boolean;
+          id?: string;
+          internal?: boolean;
+          request_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "pqrs_messages_request_id_fkey";
+            columns: ["request_id"];
+            isOneToOne: false;
+            referencedRelation: "pqrs_requests";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       units: {
         Row: {
           floor: number | null;

@@ -28,6 +28,7 @@ export const TABLES: { key: string; label: string; noun: string }[] = [
   { key: "assembly_proxies", label: "Poderes", noun: "el poder" },
   { key: "directory_entries", label: "Directorio", noun: "el contacto" },
   { key: "vehicles", label: "Vehículos", noun: "el vehículo" },
+  { key: "pqrs_requests", label: "PQRS", noun: "la solicitud" },
   { key: "support_tickets", label: "Solicitudes de ayuda", noun: "la solicitud" },
 ];
 

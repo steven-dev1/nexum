@@ -1,5 +1,6 @@
 import { ActionForm } from "@/components/action-form";
 import { Modal } from "@/components/modal";
+import { Select } from "@/components/select";
 import { Badge, Field, btnGhost, btnSm, inputCls } from "@/components/ui";
 import { quorumLabel } from "@/lib/quorum";
 import { registerAttendance, registerProxy, removeAttendance, revokeProxy } from "./attendance-actions";
@@ -7,18 +8,14 @@ import type { AttendanceView, UnitOption } from "./load-attendance";
 
 function UnitSelect({ name, label, units, required = true }: { name: string; label: string; units: UnitOption[]; required?: boolean }) {
   return (
-    <Field label={label}>
-      <select name={name} required={required} defaultValue="" className={inputCls}>
-        <option value="" disabled={required}>
-          {required ? "Elige una unidad…" : "— Otra persona (escribe su nombre) —"}
-        </option>
-        {units.map((u) => (
-          <option key={u.id} value={u.id}>
-            {u.label}
-          </option>
-        ))}
-      </select>
-    </Field>
+    <Select
+      label={label}
+      name={name}
+      required={required}
+      placeholder={required ? "Elige una unidad…" : "Ninguna: es otra persona"}
+      options={units.map((u) => ({ value: u.id, label: u.label }))}
+      searchable
+    />
   );
 }
 
